@@ -426,7 +426,7 @@ const CtaBanner = ({ scrollToForm }) => (
     </div>
     <div className="cta-actions">
       <button className="btn-cta" onClick={scrollToForm}>Request a Training Proposal</button>
-      <span className="cta-tel">or call us at <a href={`tel:${CONTACT_PHONE_TEL}`} style={{ color: "inherit", textDecoration: "underline" }}>{CONTACT_PHONE_DISPLAY}</a></span>
+      <span className="cta-tel">or call us at <a href={CONTACT_PHONE_TEL} style={{ color: "inherit", textDecoration: "underline" }}>{CONTACT_PHONE_DISPLAY}</a></span>
     </div>
   </div>
 );
@@ -1083,6 +1083,7 @@ const CourseDetailPage = ({ onBack, navigate }) => {
   useDocumentMeta({
     title: course ? `${course.meta_title || course.name} — ProTechSavvy` : "Course Not Found — ProTechSavvy",
     description: course?.meta_description,
+    canonical: course ? `${SITE_ORIGIN}${routes.course(course.slug)}` : undefined,
   });
 
   /* Root domain: the data uses "Artificial Intelligence / Security" style
@@ -2889,7 +2890,10 @@ const SessionCard = ({ session: w, onOpen }) => {
 };
 
 const SkillStreamPage = ({ navigate }) => {
-  useDocumentMeta({ title: "SkillStream — ProTechSavvy" });
+  useDocumentMeta({
+    title: "SkillStream — ProTechSavvy",
+    canonical: `${SITE_ORIGIN}${routes.skillstream()}`,
+  });
   const formRef = useRef(null);
   const goCourse = name => navigate("course", { name });
   const [activeSession, setActiveSession] = useState(null);
@@ -2992,6 +2996,7 @@ const FullCatalogPage = ({ navigate }) => {
   useDocumentMeta({
     title: "Training Catalog — AI, Cloud, DevOps & Enterprise Courses — ProTechSavvy",
     description: "Every technology and skill ProTechSavvy delivers for enterprise teams, from AI, cloud and security to data, enterprise platforms and soft skills.",
+    canonical: `${SITE_ORIGIN}${routes.catalog()}`,
   });
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -3162,6 +3167,7 @@ const TestimonialsPage = ({ navigate }) => {
   useDocumentMeta({
     title: "Testimonials — ProTechSavvy",
     description: "What learners and L&D teams say about ProTechSavvy's corporate training programs.",
+    canonical: `${SITE_ORIGIN}${routes.testimonials()}`,
   });
   return (
   <div className="ab-page">
@@ -3222,6 +3228,7 @@ const CompanyPage = ({ navigate }) => {
   useDocumentMeta({
     title: "Company — ProTechSavvy",
     description: "ProTechSavvy runs two B2B lines — corporate training and corporate gifting — for enterprise clients across India, the Middle East, the UK and Europe.",
+    canonical: `${SITE_ORIGIN}${routes.company()}`,
   });
 
   return (
@@ -3248,6 +3255,7 @@ const ContactPage = ({ navigate }) => {
   useDocumentMeta({
     title: "Contact Us — ProTechSavvy",
     description: "Get in touch with ProTechSavvy for training, corporate gifting, general enquiries or support — phone, email and office address.",
+    canonical: `${SITE_ORIGIN}${routes.contact()}`,
   });
 
   return (
@@ -3359,6 +3367,7 @@ const TrainingFaqPage = ({ navigate }) => {
   useDocumentMeta({
     title: "Training FAQs — ProTechSavvy",
     description: "Answers to common questions about ProTechSavvy's corporate training programs — industries, delivery formats, proposals, and how we measure impact.",
+    canonical: `${SITE_ORIGIN}${routes.faqTraining()}`,
   });
 
   return (
@@ -3383,6 +3392,7 @@ const GiftingFaqPage = ({ navigate }) => {
   useDocumentMeta({
     title: "Gifting FAQs — ProTechSavvy",
     description: "Answers to common questions about ProTechSavvy's corporate gifting service — order minimums, branding, delivery timelines, and pricing.",
+    canonical: `${SITE_ORIGIN}${routes.faqGifting()}`,
   });
 
   return (
@@ -3424,6 +3434,7 @@ const TermsPage = ({ navigate }) => {
   useDocumentMeta({
     title: "Terms & Conditions — ProTechSavvy",
     description: "Terms & Conditions governing use of the ProTechSavvy website and engagement with our Training and Corporate Gifting services.",
+    canonical: `${SITE_ORIGIN}${routes.terms()}`,
   });
 
   return (
@@ -3512,6 +3523,7 @@ const PrivacyPage = ({ navigate }) => {
   useDocumentMeta({
     title: "Privacy Policy — ProTechSavvy",
     description: "How ProTech Savvy collects, uses, stores, and protects personal data in accordance with the Digital Personal Data Protection Act, 2023.",
+    canonical: `${SITE_ORIGIN}${routes.privacy()}`,
   });
 
   return (
@@ -3597,11 +3609,11 @@ const articleJsonLd = (post, section) => ({
 const scrollToForm = (navigate) => () => navigate("home", { anchor: "form-section" });
 
 /**
- * Shared blog hub/index used on /blog directly, and appended to the
- * bottom of /training (single-category, via the `only` prop) — both call
- * sites render the exact same <CategorySection> component, no duplicated
- * markup. /blog with no `only` renders every BLOG_SECTIONS entry stacked
- * (training, then gifting), each fetching and paging independently.
+ * Shared blog hub/index used on /blog directly, and on /blog/:section
+ * (single-category, via the `only` prop) — both call sites render the
+ * exact same <CategorySection> component, no duplicated markup. /blog
+ * with no `only` renders every BLOG_SECTIONS entry stacked (training,
+ * then gifting), each fetching and paging independently.
  * There's no category-tab UI to switch between them -- that was removed
  * when gifting last had no content, and hasn't been reintroduced now that
  * it does; sections just render as stacked, always-visible blocks.
@@ -3621,6 +3633,7 @@ const BlogHub = ({ navigate, only, onRequestProposal }) => {
           description={section.description}
           onRequestProposal={requestProposal}
           showCategoryChip={!only}
+          standalone={Boolean(only)}
         />
       ))}
     </>
@@ -3643,6 +3656,33 @@ const BlogIndexPage = ({ navigate }) => {
         <p>Practical training and corporate gifting know-how from the ProTechSavvy team.</p>
       </header>
       <BlogHub navigate={navigate} />
+      <NewsletterCta onRequestProposal={scrollToForm(navigate)} />
+      <Footer onNavigate={navigate} />
+    </div>
+  );
+};
+
+const BlogSectionPage = ({ navigate }) => {
+  const { section: sectionSlug } = useParams();
+  const section = getBlogSection(sectionSlug);
+
+  useDocumentMeta({
+    title: section ? `${section.eyebrow} — ProTechSavvy Blog` : undefined,
+    description: section?.description,
+    canonical: section ? `${SITE_ORIGIN}${routes.blogSection(section.slug)}` : undefined,
+  });
+
+  if (!section) return <Navigate to={routes.blog()} replace />;
+
+  return (
+    <div className="ab-page blog-page">
+      <Nav onNavigate={navigate} scrollToForm={scrollToForm(navigate)} />
+      <header className="blog-header">
+        <Breadcrumb items={[{ label: "Home", href: routes.home() }, { label: "Blog", href: routes.blog() }, { label: section.label }]} />
+        <h1 id={`${section.slug}-heading`}>{section.eyebrow}</h1>
+        <p>{section.description}</p>
+      </header>
+      <BlogHub navigate={navigate} only={section.slug} />
       <NewsletterCta onRequestProposal={scrollToForm(navigate)} />
       <Footer onNavigate={navigate} />
     </div>
@@ -3858,6 +3898,7 @@ function InnerApp() {
         <Route path="/privacy" element={<PrivacyPage navigate={navigate} />} />
         <Route path={routePatterns.contact} element={<ContactPage navigate={navigate} />} />
         <Route path={routePatterns.blog} element={<BlogIndexPage navigate={navigate} />} />
+        <Route path={routePatterns.blogSection} element={<BlogSectionPage navigate={navigate} />} />
         <Route path={routePatterns.blogPost} element={<BlogPostPage navigate={navigate} />} />
         <Route path="*" element={<HomePage navigate={navigate} />} />
       </Routes>

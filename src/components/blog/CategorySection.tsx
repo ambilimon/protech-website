@@ -23,11 +23,19 @@ interface CategorySectionProps {
    *  duplicate label there. Defaults to shown, matching /blog's listing
    *  where the chip carries real meaning. */
   showCategoryChip?: boolean;
+  /** Pass true on the section's own page (/blog/:section): lists every
+   *  post instead of a preview, and leaves out the section heading (the
+   *  page header has it, with the same id) and the "View all" link, which
+   *  would only point back to the same page. */
+  standalone?: boolean;
 }
 
+/** The most posts WordPress returns in one request (per_page). */
+const MAX_POSTS = 100;
+
 /**
- * The one shared section used on /blog and appended to the bottom of
- * /training (its own category only). Owns its own fetch via
+ * The one shared section used on /blog and, for a single category, on
+ * /blog/:section. Owns its own fetch via
  * usePostsByCategory so the section loads/errors/retries independently
  * of the rest of the page.
  */
@@ -39,8 +47,9 @@ export default function CategorySection({
   gridCount = 5,
   onRequestProposal,
   showCategoryChip = true,
+  standalone = false,
 }: CategorySectionProps) {
-  const { posts, retry, isLoading, isError, isEmpty } = usePostsByCategory(slug, { limit: gridCount + 1 });
+  const { posts, retry, isLoading, isError, isEmpty } = usePostsByCategory(slug, { limit: standalone ? MAX_POSTS : gridCount + 1 });
   const [featured, ...rest] = posts;
   const section = getBlogSection(slug);
   const categoryLabel = section?.label ?? slug;
@@ -59,11 +68,13 @@ export default function CategorySection({
   return (
     <section className="blog-cat-section" id={slug} aria-labelledby={`${slug}-heading`}>
       <div className="blog-cat-section-inner">
-        <div className="blog-cat-section-hdr">
-          {eyebrow && <span className="blog-cat-section-eyebrow">{eyebrow}</span>}
-          <h2 id={`${slug}-heading`} className="blog-cat-section-title">{title}</h2>
-          <p className="blog-cat-section-desc">{description}</p>
-        </div>
+        {!standalone && (
+          <div className="blog-cat-section-hdr">
+            {eyebrow && <span className="blog-cat-section-eyebrow">{eyebrow}</span>}
+            <h2 id={`${slug}-heading`} className="blog-cat-section-title">{title}</h2>
+            <p className="blog-cat-section-desc">{description}</p>
+          </div>
+        )}
 
         {isLoading && (
           <>
@@ -97,9 +108,11 @@ export default function CategorySection({
           </>
         )}
 
-        <Link className="blog-cat-section-viewall" to={routes.blogSection(slug)}>
-          View all {title} posts <ArrowRightIcon size={14} />
-        </Link>
+        {!standalone && (
+          <Link className="blog-cat-section-viewall" to={routes.blogSection(slug)}>
+            View all {title} posts <ArrowRightIcon size={14} />
+          </Link>
+        )}
       </div>
     </section>
   );
