@@ -12,6 +12,8 @@ import GiftImage from "../GiftImage";
 import ImgSlot from "../ImgSlot";
 import { productImageCandidates } from "../giftImages";
 
+const SITE_ORIGIN = "https://www.protechsavvy.com";
+
 function ProductCard({ product, categorySlug }) {
   return (
     <Link to={routes.giftProduct(categorySlug, product.slug)} className="pgrid-card">
@@ -46,6 +48,7 @@ export default function CategoryPage({ navigate }) {
   useDocumentMeta({
     title: category ? `${category.name} — Corporate Gifting — ProTechSavvy` : "Category Not Found — ProTechSavvy",
     description: category?.description,
+    canonical: category ? `${SITE_ORIGIN}${routes.giftCategory(category.slug)}` : undefined,
   });
 
   if (!category) {

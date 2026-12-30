@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 /**
  * Renders an image that degrades to the caller's existing "ADD IMAGE"
@@ -23,13 +23,18 @@ import { useState, useEffect } from "react";
  */
 export default function GiftImage({ src, srcList, alt, fallback }) {
   const candidates = srcList?.length ? srcList : src ? [src] : [];
+  const list = candidates.join("|");
+  const [currentList, setCurrentList] = useState(list);
   const [index, setIndex] = useState(0);
   const [loaded, setLoaded] = useState(false);
 
-  useEffect(() => {
+  // Start over when the candidates change. Not in an effect: on mount that
+  // runs after a cached image has already loaded, and would hide it for good.
+  if (list !== currentList) {
+    setCurrentList(list);
     setIndex(0);
     setLoaded(false);
-  }, [candidates.join("|")]);
+  }
 
   if (index >= candidates.length) return fallback;
 

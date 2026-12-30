@@ -14,6 +14,8 @@ import GiftImage from "../GiftImage";
 import ImgSlot from "../ImgSlot";
 import { productImageCandidates } from "../giftImages";
 
+const SITE_ORIGIN = "https://www.protechsavvy.com";
+
 function Gallery({ product }) {
   const [active, setActive] = useState(0);
   const images = product.images;
@@ -88,6 +90,7 @@ export default function ProductDetailPage({ navigate }) {
   const product = category ? getProductBySlug(categorySlug, productSlug) : undefined;
   useDocumentMeta({
     title: product ? `${product.name} — ${category.name} — ProTechSavvy` : "Product Not Found — ProTechSavvy",
+    canonical: product ? `${SITE_ORIGIN}${routes.giftProduct(category.slug, product.slug)}` : undefined,
   });
 
   if (!category || !product) {
@@ -116,7 +119,7 @@ export default function ProductDetailPage({ navigate }) {
 
       <section className="pdp">
         <div className="pdp-inner">
-          <Gallery product={product} />
+          <Gallery key={product.slug} product={product} />
 
           <div className="pdp-info">
             <span className="pdp-category-tag">{category.name}</span>
